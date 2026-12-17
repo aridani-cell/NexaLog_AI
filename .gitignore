@@ -1,0 +1,7 @@
+NexaLog_AI_Projet_Supply_Chain.zip
+node_modules/
+.verification/
+__pycache__/
+*.tmp
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
