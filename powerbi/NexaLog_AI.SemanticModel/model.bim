@@ -1,0 +1,1971 @@
+{
+  "name": "NexaLog_AI",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "fr-FR",
+    "sourceQueryCulture": "fr-FR",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "discourageImplicitMeasures": false,
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": false
+    },
+    "tables": [
+      {
+        "name": "Dim_Date",
+        "columns": [
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Date",
+            "sourceColumn": "Date",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isUnique": true
+          },
+          {
+            "name": "Annee",
+            "sourceColumn": "Annee",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mois",
+            "sourceColumn": "Mois",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Jour",
+            "sourceColumn": "Jour",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Date",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Dim_Date\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"DateID\", \"Date\", \"Annee\", \"Mois\", \"Jour\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"Mois\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"Annee\", Int64.Type}, {\"Jour\", Int64.Type}}, \"fr-MA\"),",
+                "    Dates = Table.TransformColumns(Nombres, {{\"Date\", each if _ = null or _ = \"\" then null else Date.From(_, \"fr-MA\"), type nullable date}}),",
+                "    RequisVides = Table.SelectRows(Dates, each List.Contains(Record.ToList(Record.SelectFields(_, {\"DateID\", \"Date\", \"Annee\", \"Mois\", \"Jour\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Dim_Date: champs requis manquants\" else if Table.RowCount(Dates) <> List.Count(List.Distinct(Table.Column(Dates, \"DateID\"))) then error \"Dim_Date: doublons contradictoires\" else Dates",
+                "in",
+                "    CleUnique"
+              ]
+            }
+          }
+        ],
+        "dataCategory": "Time",
+        "hierarchies": [
+          {
+            "name": "Calendrier",
+            "levels": [
+              {
+                "name": "Année",
+                "ordinal": 0,
+                "column": "Annee"
+              },
+              {
+                "name": "Mois",
+                "ordinal": 1,
+                "column": "Mois"
+              },
+              {
+                "name": "Jour",
+                "ordinal": 2,
+                "column": "Date"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Dim_Produit",
+        "columns": [
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none",
+            "isUnique": true,
+            "isKey": true
+          },
+          {
+            "name": "Produit",
+            "sourceColumn": "Produit",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Categorie",
+            "sourceColumn": "Categorie",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PrixMAD",
+            "sourceColumn": "PrixMAD",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FournisseurID",
+            "sourceColumn": "FournisseurID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CodeDemo",
+            "sourceColumn": "CodeDemo",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Produit",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Dim_Produit\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"ProduitID\", \"Produit\", \"Categorie\", \"PrixMAD\", \"FournisseurID\", \"CodeDemo\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Produit\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}, {\"Categorie\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}, {\"FournisseurID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"CodeDemo\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"PrixMAD\", type number}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"ProduitID\", \"Produit\", \"Categorie\", \"PrixMAD\", \"FournisseurID\", \"CodeDemo\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Dim_Produit: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"ProduitID\"))) then error \"Dim_Produit: doublons contradictoires\" else Nombres",
+                "in",
+                "    CleUnique"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Client",
+        "columns": [
+          {
+            "name": "ClientID",
+            "sourceColumn": "ClientID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none",
+            "isUnique": true,
+            "isKey": true
+          },
+          {
+            "name": "Ville",
+            "sourceColumn": "Ville",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Segment",
+            "sourceColumn": "Segment",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Client",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Dim_Client\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"ClientID\", \"Ville\", \"Segment\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"ClientID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Ville\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}, {\"Segment\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    RequisVides = Table.SelectRows(Textes, each List.Contains(Record.ToList(Record.SelectFields(_, {\"ClientID\", \"Ville\", \"Segment\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Dim_Client: champs requis manquants\" else if Table.RowCount(Textes) <> List.Count(List.Distinct(Table.Column(Textes, \"ClientID\"))) then error \"Dim_Client: doublons contradictoires\" else Textes",
+                "in",
+                "    CleUnique"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Entrepot",
+        "columns": [
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none",
+            "isUnique": true,
+            "isKey": true
+          },
+          {
+            "name": "Entrepot",
+            "sourceColumn": "Entrepot",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Zone",
+            "sourceColumn": "Zone",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Capacite",
+            "sourceColumn": "Capacite",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Entrepot",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Dim_Entrepot\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"EntrepotID\", \"Entrepot\", \"Zone\", \"Capacite\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Entrepot\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}, {\"Zone\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"Capacite\", Int64.Type}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"EntrepotID\", \"Entrepot\", \"Zone\", \"Capacite\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Dim_Entrepot: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"EntrepotID\"))) then error \"Dim_Entrepot: doublons contradictoires\" else Nombres",
+                "in",
+                "    CleUnique"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Transporteur",
+        "columns": [
+          {
+            "name": "TransporteurID",
+            "sourceColumn": "TransporteurID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none",
+            "isUnique": true,
+            "isKey": true
+          },
+          {
+            "name": "Transporteur",
+            "sourceColumn": "Transporteur",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "TarifBase",
+            "sourceColumn": "TarifBase",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fiabilite",
+            "sourceColumn": "Fiabilite",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Transporteur",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Dim_Transporteur\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"TransporteurID\", \"Transporteur\", \"TarifBase\", \"Fiabilite\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"TransporteurID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Transporteur\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"TarifBase\", type number}, {\"Fiabilite\", type number}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"TransporteurID\", \"Transporteur\", \"TarifBase\", \"Fiabilite\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Dim_Transporteur: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"TransporteurID\"))) then error \"Dim_Transporteur: doublons contradictoires\" else Nombres",
+                "in",
+                "    CleUnique"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Fournisseur",
+        "columns": [
+          {
+            "name": "FournisseurID",
+            "sourceColumn": "FournisseurID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none",
+            "isUnique": true,
+            "isKey": true
+          },
+          {
+            "name": "Fournisseur",
+            "sourceColumn": "Fournisseur",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Fournisseur",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Dim_Fournisseur\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"FournisseurID\", \"Fournisseur\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"FournisseurID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Fournisseur\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    RequisVides = Table.SelectRows(Textes, each List.Contains(Record.ToList(Record.SelectFields(_, {\"FournisseurID\", \"Fournisseur\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Dim_Fournisseur: champs requis manquants\" else if Table.RowCount(Textes) <> List.Count(List.Distinct(Table.Column(Textes, \"FournisseurID\"))) then error \"Dim_Fournisseur: doublons contradictoires\" else Textes",
+                "in",
+                "    CleUnique"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Commandes",
+        "columns": [
+          {
+            "name": "CommandeID",
+            "sourceColumn": "CommandeID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CreeLe",
+            "sourceColumn": "CreeLe",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ClientID",
+            "sourceColumn": "ClientID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Statut",
+            "sourceColumn": "Statut",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromisLe",
+            "sourceColumn": "PromisLe",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PreparationLe",
+            "sourceColumn": "PreparationLe",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PrepHeures",
+            "sourceColumn": "PrepHeures",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MontantMAD",
+            "sourceColumn": "MontantMAD",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Commandes",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Commandes\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"CommandeID\", \"DateID\", \"CreeLe\", \"ClientID\", \"EntrepotID\", \"Statut\", \"PromisLe\", \"PreparationLe\", \"PrepHeures\", \"MontantMAD\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"CommandeID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ClientID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Statut\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"PrepHeures\", type number}, {\"MontantMAD\", type number}}, \"fr-MA\"),",
+                "    Dates = Table.TransformColumns(Nombres, {{\"CreeLe\", each if _ = null or _ = \"\" then null else DateTimeZone.RemoveZone(DateTimeZone.From(Text.Trim(Text.From(_)), \"fr-MA\")), type nullable datetime}, {\"PromisLe\", each if _ = null or _ = \"\" then null else DateTimeZone.RemoveZone(DateTimeZone.From(Text.Trim(Text.From(_)), \"fr-MA\")), type nullable datetime}, {\"PreparationLe\", each if _ = null or _ = \"\" then null else DateTimeZone.RemoveZone(DateTimeZone.From(Text.Trim(Text.From(_)), \"fr-MA\")), type nullable datetime}}),",
+                "    ClientsDesLignes = Table.Group(Fact_LignesCommandes, {\"CommandeID\"}, {{\"Clients\", each List.Distinct(List.RemoveNulls([ClientID])), type list}}),",
+                "    ClientsUniques = Table.AddColumn(ClientsDesLignes, \"ClientConnu\", each if List.Count([Clients]) = 1 then [Clients]{0} else error \"Client introuvable ou contradictoire dans les lignes\", type text),",
+                "    Fusion = Table.NestedJoin(Dates, {\"CommandeID\"}, ClientsUniques, {\"CommandeID\"}, \"Jointure\", JoinKind.LeftOuter),",
+                "    ClientEtendu = Table.ExpandTableColumn(Fusion, \"Jointure\", {\"ClientConnu\"}, {\"ClientConnu\"}),",
+                "    ClientCorrige = Table.AddColumn(ClientEtendu, \"ClientComplet\", each if [ClientID] = null then [ClientConnu] else if [ClientConnu] <> null and [ClientID] <> [ClientConnu] then error \"Client contradictoire\" else [ClientID], type text),",
+                "    ClientRetabli = Table.RenameColumns(Table.RemoveColumns(ClientCorrige, {\"ClientConnu\", \"ClientID\"}), {{\"ClientComplet\", \"ClientID\"}}),",
+                "    RequisVides = Table.SelectRows(ClientRetabli, each List.Contains(Record.ToList(Record.SelectFields(_, {\"CommandeID\", \"DateID\", \"CreeLe\", \"ClientID\", \"Statut\", \"PrepHeures\", \"MontantMAD\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_Commandes: champs requis manquants\" else if Table.RowCount(ClientRetabli) <> List.Count(List.Distinct(Table.Column(ClientRetabli, \"CommandeID\"))) then error \"Fact_Commandes: doublons contradictoires\" else ClientRetabli,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_Commandes: référence DateID absente\" else CleUnique,",
+                "    FK_ClientID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [ClientID] <> null), {\"ClientID\"}, Dim_Client, {\"ClientID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ClientID = if Table.RowCount(FK_ClientID) > 0 then error \"Fact_Commandes: référence ClientID absente\" else Controle_DateID,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_ClientID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_Commandes: référence EntrepotID absente\" else Controle_ClientID",
+                "in",
+                "    Controle_EntrepotID"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_LignesCommandes",
+        "columns": [
+          {
+            "name": "LineID",
+            "sourceColumn": "LineID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CommandeID",
+            "sourceColumn": "CommandeID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ClientID",
+            "sourceColumn": "ClientID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quantite",
+            "sourceColumn": "Quantite",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Servie",
+            "sourceColumn": "Servie",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Rupture",
+            "sourceColumn": "Rupture",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PrixMAD",
+            "sourceColumn": "PrixMAD",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MoisEpisode",
+            "sourceColumn": "MoisEpisode",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_LignesCommandes",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_LignesCommandes\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"LineID\", \"CommandeID\", \"DateID\", \"ClientID\", \"EntrepotID\", \"ProduitID\", \"Quantite\", \"Servie\", \"Rupture\", \"PrixMAD\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"LineID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"CommandeID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ClientID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"Quantite\", Int64.Type}, {\"Servie\", Int64.Type}, {\"Rupture\", Int64.Type}, {\"PrixMAD\", type number}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"LineID\", \"CommandeID\", \"DateID\", \"ClientID\", \"ProduitID\", \"Quantite\", \"Servie\", \"Rupture\", \"PrixMAD\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_LignesCommandes: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"LineID\"))) then error \"Fact_LignesCommandes: doublons contradictoires\" else Nombres,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_LignesCommandes: référence DateID absente\" else CleUnique,",
+                "    FK_ClientID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [ClientID] <> null), {\"ClientID\"}, Dim_Client, {\"ClientID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ClientID = if Table.RowCount(FK_ClientID) > 0 then error \"Fact_LignesCommandes: référence ClientID absente\" else Controle_DateID,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_ClientID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_LignesCommandes: référence EntrepotID absente\" else Controle_ClientID,",
+                "    FK_ProduitID = Table.NestedJoin(Table.SelectRows(Controle_EntrepotID, each [ProduitID] <> null), {\"ProduitID\"}, Dim_Produit, {\"ProduitID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ProduitID = if Table.RowCount(FK_ProduitID) > 0 then error \"Fact_LignesCommandes: référence ProduitID absente\" else Controle_EntrepotID,",
+                "    MoisEpisode = Table.AddColumn(Controle_ProduitID, \"MoisEpisode\", each Number.IntegerDivide([DateID],100), Int64.Type)",
+                "in",
+                "    MoisEpisode"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Livraisons",
+        "columns": [
+          {
+            "name": "LivraisonID",
+            "sourceColumn": "LivraisonID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CommandeID",
+            "sourceColumn": "CommandeID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateLivraisonID",
+            "sourceColumn": "DateLivraisonID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ClientID",
+            "sourceColumn": "ClientID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "TransporteurID",
+            "sourceColumn": "TransporteurID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Suivi",
+            "sourceColumn": "Suivi",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ExpedieLe",
+            "sourceColumn": "ExpedieLe",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "LivreLe",
+            "sourceColumn": "LivreLe",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromisLe",
+            "sourceColumn": "PromisLe",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CoutMAD",
+            "sourceColumn": "CoutMAD",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DelaiHeures",
+            "sourceColumn": "DelaiHeures",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ATemps",
+            "sourceColumn": "ATemps",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Complet",
+            "sourceColumn": "Complet",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Statut",
+            "sourceColumn": "Statut",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Livraisons",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Livraisons\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"LivraisonID\", \"CommandeID\", \"DateID\", \"DateLivraisonID\", \"EntrepotID\", \"ClientID\", \"TransporteurID\", \"Suivi\", \"ExpedieLe\", \"LivreLe\", \"PromisLe\", \"CoutMAD\", \"DelaiHeures\", \"ATemps\", \"Complet\", \"Statut\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"LivraisonID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"CommandeID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ClientID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"TransporteurID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Suivi\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}, {\"Statut\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"DateLivraisonID\", Int64.Type}, {\"CoutMAD\", type number}, {\"DelaiHeures\", type number}, {\"ATemps\", Int64.Type}, {\"Complet\", Int64.Type}}, \"fr-MA\"),",
+                "    Dates = Table.TransformColumns(Nombres, {{\"ExpedieLe\", each if _ = null or _ = \"\" then null else DateTimeZone.RemoveZone(DateTimeZone.From(Text.Trim(Text.From(_)), \"fr-MA\")), type nullable datetime}, {\"LivreLe\", each if _ = null or _ = \"\" then null else DateTimeZone.RemoveZone(DateTimeZone.From(Text.Trim(Text.From(_)), \"fr-MA\")), type nullable datetime}, {\"PromisLe\", each if _ = null or _ = \"\" then null else DateTimeZone.RemoveZone(DateTimeZone.From(Text.Trim(Text.From(_)), \"fr-MA\")), type nullable datetime}}),",
+                "    RequisVides = Table.SelectRows(Dates, each List.Contains(Record.ToList(Record.SelectFields(_, {\"LivraisonID\", \"CommandeID\", \"DateID\", \"EntrepotID\", \"ClientID\", \"TransporteurID\", \"Suivi\", \"ExpedieLe\", \"PromisLe\", \"CoutMAD\", \"Complet\", \"Statut\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_Livraisons: champs requis manquants\" else if Table.RowCount(Dates) <> List.Count(List.Distinct(Table.Column(Dates, \"LivraisonID\"))) then error \"Fact_Livraisons: doublons contradictoires\" else Dates,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_Livraisons: référence DateID absente\" else CleUnique,",
+                "    FK_DateLivraisonID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [DateLivraisonID] <> null), {\"DateLivraisonID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateLivraisonID = if Table.RowCount(FK_DateLivraisonID) > 0 then error \"Fact_Livraisons: référence DateLivraisonID absente\" else Controle_DateID,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_DateLivraisonID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_Livraisons: référence EntrepotID absente\" else Controle_DateLivraisonID,",
+                "    FK_ClientID = Table.NestedJoin(Table.SelectRows(Controle_EntrepotID, each [ClientID] <> null), {\"ClientID\"}, Dim_Client, {\"ClientID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ClientID = if Table.RowCount(FK_ClientID) > 0 then error \"Fact_Livraisons: référence ClientID absente\" else Controle_EntrepotID,",
+                "    FK_TransporteurID = Table.NestedJoin(Table.SelectRows(Controle_ClientID, each [TransporteurID] <> null), {\"TransporteurID\"}, Dim_Transporteur, {\"TransporteurID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_TransporteurID = if Table.RowCount(FK_TransporteurID) > 0 then error \"Fact_Livraisons: référence TransporteurID absente\" else Controle_ClientID,",
+                "    Ponctualite = Table.AddColumn(Controle_TransporteurID, \"ATempsCalcule\", each if [LivreLe] = null then null else if [LivreLe] <= [PromisLe] then 1 else 0, Int64.Type),",
+                "    ControlePonctualite = if Table.RowCount(Table.SelectRows(Ponctualite, each [ATemps] <> [ATempsCalcule])) > 0 then error \"Écart de ponctualité entre le site et Power Query\" else Table.RenameColumns(Table.RemoveColumns(Ponctualite, {\"ATemps\"}), {{\"ATempsCalcule\", \"ATemps\"}})",
+                "in",
+                "    ControlePonctualite"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Stocks",
+        "columns": [
+          {
+            "name": "StockID",
+            "sourceColumn": "StockID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Physique",
+            "sourceColumn": "Physique",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Reserve",
+            "sourceColumn": "Reserve",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Securite",
+            "sourceColumn": "Securite",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Seuil",
+            "sourceColumn": "Seuil",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Disponible",
+            "sourceColumn": "Disponible",
+            "dataType": "int64",
+            "summarizeBy": "sum"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Stocks",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Stocks\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"StockID\", \"EntrepotID\", \"ProduitID\", \"Physique\", \"Reserve\", \"Securite\", \"Seuil\", \"DateID\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"StockID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"Physique\", Int64.Type}, {\"Reserve\", Int64.Type}, {\"Securite\", Int64.Type}, {\"Seuil\", Int64.Type}, {\"DateID\", Int64.Type}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"StockID\", \"EntrepotID\", \"ProduitID\", \"Physique\", \"Reserve\", \"Securite\", \"Seuil\", \"DateID\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_Stocks: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"StockID\"))) then error \"Fact_Stocks: doublons contradictoires\" else Nombres,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(CleUnique, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_Stocks: référence EntrepotID absente\" else CleUnique,",
+                "    FK_ProduitID = Table.NestedJoin(Table.SelectRows(Controle_EntrepotID, each [ProduitID] <> null), {\"ProduitID\"}, Dim_Produit, {\"ProduitID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ProduitID = if Table.RowCount(FK_ProduitID) > 0 then error \"Fact_Stocks: référence ProduitID absente\" else Controle_EntrepotID,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(Controle_ProduitID, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_Stocks: référence DateID absente\" else Controle_ProduitID,",
+                "    Disponible = Table.AddColumn(Controle_DateID, \"Disponible\", each [Physique] - [Reserve], Int64.Type)",
+                "in",
+                "    Disponible"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_MouvementsStocks",
+        "columns": [
+          {
+            "name": "MouvementID",
+            "sourceColumn": "MouvementID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Horodatage",
+            "sourceColumn": "Horodatage",
+            "dataType": "dateTime",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Type",
+            "sourceColumn": "Type",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Variation",
+            "sourceColumn": "Variation",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "VariationReserve",
+            "sourceColumn": "VariationReserve",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Reference",
+            "sourceColumn": "Reference",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_MouvementsStocks",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_MouvementsStocks\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"MouvementID\", \"DateID\", \"Horodatage\", \"EntrepotID\", \"ProduitID\", \"Type\", \"Variation\", \"VariationReserve\", \"Reference\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"MouvementID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Type\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}, {\"Reference\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"Variation\", Int64.Type}, {\"VariationReserve\", Int64.Type}}, \"fr-MA\"),",
+                "    Dates = Table.TransformColumns(Nombres, {{\"Horodatage\", each if _ = null or _ = \"\" then null else DateTimeZone.RemoveZone(DateTimeZone.From(Text.Trim(Text.From(_)), \"fr-MA\")), type nullable datetime}}),",
+                "    RequisVides = Table.SelectRows(Dates, each List.Contains(Record.ToList(Record.SelectFields(_, {\"MouvementID\", \"DateID\", \"Horodatage\", \"EntrepotID\", \"ProduitID\", \"Type\", \"Variation\", \"VariationReserve\", \"Reference\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_MouvementsStocks: champs requis manquants\" else if Table.RowCount(Dates) <> List.Count(List.Distinct(Table.Column(Dates, \"MouvementID\"))) then error \"Fact_MouvementsStocks: doublons contradictoires\" else Dates,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_MouvementsStocks: référence DateID absente\" else CleUnique,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_MouvementsStocks: référence EntrepotID absente\" else Controle_DateID,",
+                "    FK_ProduitID = Table.NestedJoin(Table.SelectRows(Controle_EntrepotID, each [ProduitID] <> null), {\"ProduitID\"}, Dim_Produit, {\"ProduitID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ProduitID = if Table.RowCount(FK_ProduitID) > 0 then error \"Fact_MouvementsStocks: référence ProduitID absente\" else Controle_EntrepotID",
+                "in",
+                "    Controle_ProduitID"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Receptions",
+        "columns": [
+          {
+            "name": "ReceptionID",
+            "sourceColumn": "ReceptionID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FournisseurID",
+            "sourceColumn": "FournisseurID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quantite",
+            "sourceColumn": "Quantite",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Receptions",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Receptions\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"ReceptionID\", \"DateID\", \"ProduitID\", \"EntrepotID\", \"FournisseurID\", \"Quantite\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"ReceptionID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"FournisseurID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"Quantite\", Int64.Type}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"ReceptionID\", \"DateID\", \"ProduitID\", \"EntrepotID\", \"FournisseurID\", \"Quantite\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_Receptions: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"ReceptionID\"))) then error \"Fact_Receptions: doublons contradictoires\" else Nombres,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_Receptions: référence DateID absente\" else CleUnique,",
+                "    FK_ProduitID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [ProduitID] <> null), {\"ProduitID\"}, Dim_Produit, {\"ProduitID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ProduitID = if Table.RowCount(FK_ProduitID) > 0 then error \"Fact_Receptions: référence ProduitID absente\" else Controle_DateID,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_ProduitID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_Receptions: référence EntrepotID absente\" else Controle_ProduitID,",
+                "    FK_FournisseurID = Table.NestedJoin(Table.SelectRows(Controle_EntrepotID, each [FournisseurID] <> null), {\"FournisseurID\"}, Dim_Fournisseur, {\"FournisseurID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_FournisseurID = if Table.RowCount(FK_FournisseurID) > 0 then error \"Fact_Receptions: référence FournisseurID absente\" else Controle_EntrepotID",
+                "in",
+                "    Controle_FournisseurID"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Inventaires",
+        "columns": [
+          {
+            "name": "InventaireID",
+            "sourceColumn": "InventaireID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Theorique",
+            "sourceColumn": "Theorique",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Compte",
+            "sourceColumn": "Compte",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Ecart",
+            "sourceColumn": "Ecart",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Etiquette",
+            "sourceColumn": "Etiquette",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Inventaires",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Inventaires\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"InventaireID\", \"DateID\", \"EntrepotID\", \"ProduitID\", \"Theorique\", \"Compte\", \"Ecart\", \"Etiquette\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"InventaireID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"Theorique\", Int64.Type}, {\"Compte\", Int64.Type}, {\"Ecart\", Int64.Type}, {\"Etiquette\", Int64.Type}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"InventaireID\", \"DateID\", \"EntrepotID\", \"ProduitID\", \"Theorique\", \"Compte\", \"Ecart\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_Inventaires: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"InventaireID\"))) then error \"Fact_Inventaires: doublons contradictoires\" else Nombres,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_Inventaires: référence DateID absente\" else CleUnique,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_Inventaires: référence EntrepotID absente\" else Controle_DateID,",
+                "    FK_ProduitID = Table.NestedJoin(Table.SelectRows(Controle_EntrepotID, each [ProduitID] <> null), {\"ProduitID\"}, Dim_Produit, {\"ProduitID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ProduitID = if Table.RowCount(FK_ProduitID) > 0 then error \"Fact_Inventaires: référence ProduitID absente\" else Controle_EntrepotID",
+                "in",
+                "    Controle_ProduitID"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Retours",
+        "columns": [
+          {
+            "name": "RetourID",
+            "sourceColumn": "RetourID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CommandeID",
+            "sourceColumn": "CommandeID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quantite",
+            "sourceColumn": "Quantite",
+            "dataType": "int64",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Motif",
+            "sourceColumn": "Motif",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Statut",
+            "sourceColumn": "Statut",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Retours",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Retours\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"RetourID\", \"CommandeID\", \"DateID\", \"ProduitID\", \"EntrepotID\", \"Quantite\", \"Motif\", \"Statut\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"RetourID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"CommandeID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"Motif\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}, {\"Statut\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else t, type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"Quantite\", Int64.Type}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"RetourID\", \"CommandeID\", \"DateID\", \"ProduitID\", \"EntrepotID\", \"Quantite\", \"Motif\", \"Statut\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_Retours: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"RetourID\"))) then error \"Fact_Retours: doublons contradictoires\" else Nombres,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_Retours: référence DateID absente\" else CleUnique,",
+                "    FK_ProduitID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [ProduitID] <> null), {\"ProduitID\"}, Dim_Produit, {\"ProduitID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ProduitID = if Table.RowCount(FK_ProduitID) > 0 then error \"Fact_Retours: référence ProduitID absente\" else Controle_DateID,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_ProduitID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_Retours: référence EntrepotID absente\" else Controle_ProduitID",
+                "in",
+                "    Controle_EntrepotID"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Prevision",
+        "columns": [
+          {
+            "name": "PrevisionID",
+            "sourceColumn": "PrevisionID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateID",
+            "sourceColumn": "DateID",
+            "dataType": "int64",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProduitID",
+            "sourceColumn": "ProduitID",
+            "dataType": "string",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EntrepotID",
+            "sourceColumn": "EntrepotID",
+            "dataType": "string",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DemandePrevue",
+            "sourceColumn": "DemandePrevue",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "BorneBasse",
+            "sourceColumn": "BorneBasse",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "BorneHaute",
+            "sourceColumn": "BorneHaute",
+            "dataType": "double",
+            "isHidden": false,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Prevision",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    EnTetes = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Prevision\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Colonnes = Table.SelectColumns(EnTetes, {\"PrevisionID\", \"DateID\", \"ProduitID\", \"EntrepotID\", \"DemandePrevue\", \"BorneBasse\", \"BorneHaute\"}),",
+                "    SansDoublonsExacts = Table.Distinct(Colonnes),",
+                "    Textes = Table.TransformColumns(SansDoublonsExacts, {{\"PrevisionID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"ProduitID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}, {\"EntrepotID\", each let t = if _ = null then \"\" else Text.Trim(Text.Clean(Text.From(_))) in if t = \"\" then null else Text.Upper(t, \"fr-MA\"), type nullable text}}),",
+                "    Nombres = Table.TransformColumnTypes(Textes, {{\"DateID\", Int64.Type}, {\"DemandePrevue\", type number}, {\"BorneBasse\", type number}, {\"BorneHaute\", type number}}, \"fr-MA\"),",
+                "    RequisVides = Table.SelectRows(Nombres, each List.Contains(Record.ToList(Record.SelectFields(_, {\"PrevisionID\", \"DateID\", \"ProduitID\", \"EntrepotID\", \"DemandePrevue\"})), null)),",
+                "    CleUnique = if Table.RowCount(RequisVides) > 0 then error \"Fact_Prevision: champs requis manquants\" else if Table.RowCount(Nombres) <> List.Count(List.Distinct(Table.Column(Nombres, \"PrevisionID\"))) then error \"Fact_Prevision: doublons contradictoires\" else Nombres,",
+                "    FK_DateID = Table.NestedJoin(Table.SelectRows(CleUnique, each [DateID] <> null), {\"DateID\"}, Dim_Date, {\"DateID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_DateID = if Table.RowCount(FK_DateID) > 0 then error \"Fact_Prevision: référence DateID absente\" else CleUnique,",
+                "    FK_ProduitID = Table.NestedJoin(Table.SelectRows(Controle_DateID, each [ProduitID] <> null), {\"ProduitID\"}, Dim_Produit, {\"ProduitID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_ProduitID = if Table.RowCount(FK_ProduitID) > 0 then error \"Fact_Prevision: référence ProduitID absente\" else Controle_DateID,",
+                "    FK_EntrepotID = Table.NestedJoin(Table.SelectRows(Controle_ProduitID, each [EntrepotID] <> null), {\"EntrepotID\"}, Dim_Entrepot, {\"EntrepotID\"}, \"Absent\", JoinKind.LeftAnti),",
+                "    Controle_EntrepotID = if Table.RowCount(FK_EntrepotID) > 0 then error \"Fact_Prevision: référence EntrepotID absente\" else Controle_ProduitID",
+                "in",
+                "    Controle_EntrepotID"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Param_SeuilZ",
+        "columns": [
+          {
+            "name": "Valeur",
+            "sourceColumn": "Valeur",
+            "dataType": "double",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Param_SeuilZ",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.FromColumns({List.Transform({10..60}, each _ / 10)}, type table [Valeur = number])"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Param_Securite",
+        "columns": [
+          {
+            "name": "Valeur",
+            "sourceColumn": "Valeur",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Param_Securite",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.FromColumns({{0..20}}, type table [Valeur = Int64.Type])"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Controle_Qualite",
+        "columns": [
+          {
+            "name": "Controle",
+            "sourceColumn": "Controle",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Avant",
+            "sourceColumn": "Avant",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Apres",
+            "sourceColumn": "Apres",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Controle_Qualite",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Table.PromoteHeaders(SourceExcel{[Item=\"Fact_Commandes\", Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]),",
+                "    Corrige = Fact_Commandes,",
+                "    Avant = Table.RowCount(Source), Apres = Table.RowCount(Corrige),",
+                "    VidesAvant = Table.RowCount(Table.SelectRows(Source, each [ClientID] = null or [ClientID] = \"\")),",
+                "    VidesApres = Table.RowCount(Table.SelectRows(Corrige, each [ClientID] = null or [ClientID] = \"\")),",
+                "    FormatAvant = Table.RowCount(Table.SelectRows(Source, each [EntrepotID] <> null and [EntrepotID] <> Text.Upper(Text.Trim([EntrepotID]), \"fr-MA\"))),",
+                "    FormatApres = Table.RowCount(Table.SelectRows(Corrige, each [EntrepotID] <> null and [EntrepotID] <> Text.Upper(Text.Trim([EntrepotID]), \"fr-MA\"))),",
+                "    Sortie = #table(type table [Controle = text, Avant = Int64.Type, Apres = Int64.Type], {{\"Commandes\", Avant, Apres},{\"Doublons exacts\", Avant-Table.RowCount(Table.Distinct(Source)), 0},{\"Clients manquants\", VidesAvant, VidesApres},{\"Formats sites invalides\", FormatAvant, FormatApres}})",
+                "in",
+                "    Sortie"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Mesures",
+        "columns": [
+          {
+            "name": "TableMesures",
+            "sourceColumn": "TableMesures",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Mesures",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "#table(type table [TableMesures = text], {{\"NexaLog AI\"}})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Commandes",
+            "expression": [
+              "COUNTROWS(Fact_Commandes)"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Livraisons",
+            "expression": [
+              "CALCULATE(COUNTROWS(Fact_Livraisons), Fact_Livraisons[Statut] = \"Livrée\")"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "À temps",
+            "expression": [
+              "CALCULATE([Livraisons], Fact_Livraisons[ATemps] = 1)"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "OTD",
+            "expression": [
+              "DIVIDE(COALESCE([À temps], 0), [Livraisons])"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "OTIF",
+            "expression": [
+              "DIVIDE(COALESCE(CALCULATE([Livraisons], Fact_Livraisons[ATemps] = 1, Fact_Livraisons[Complet] = 1), 0), [Livraisons])"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Lignes de demande",
+            "expression": [
+              "CALCULATE(COUNTROWS(Fact_LignesCommandes), NOT ISBLANK(Fact_LignesCommandes[EntrepotID]))"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Lignes en rupture",
+            "expression": [
+              "CALCULATE(SUM(Fact_LignesCommandes[Rupture]), NOT ISBLANK(Fact_LignesCommandes[EntrepotID]))"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Taux de rupture",
+            "expression": [
+              "DIVIDE([Lignes en rupture], [Lignes de demande])"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Exactitude des stocks",
+            "expression": [
+              "DIVIDE(COALESCE(CALCULATE(COUNTROWS(Fact_Inventaires), Fact_Inventaires[Ecart] = 0), 0), COUNTROWS(Fact_Inventaires))"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Coût moyen par livraison",
+            "expression": [
+              "DIVIDE(CALCULATE(SUM(Fact_Livraisons[CoutMAD]), Fact_Livraisons[Statut] = \"Livrée\"), [Livraisons])"
+            ],
+            "formatString": "0.00 \"MAD\"",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Délai moyen de livraison",
+            "expression": [
+              "CALCULATE(AVERAGE(Fact_Livraisons[DelaiHeures]), Fact_Livraisons[Statut] = \"Livrée\")"
+            ],
+            "formatString": "0.0 \"h\"",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "Productivité de préparation",
+            "expression": [
+              "VAR Prep = FILTER(Fact_Commandes, Fact_Commandes[PrepHeures] > 0)",
+              "RETURN DIVIDE(COUNTROWS(Prep), SUMX(Prep, Fact_Commandes[PrepHeures]))"
+            ],
+            "formatString": "0.00 \"cmd/h\"",
+            "displayFolder": "KPI classiques"
+          },
+          {
+            "name": "OTD par date de livraison",
+            "expression": [
+              "CALCULATE([OTD], USERELATIONSHIP(Fact_Livraisons[DateLivraisonID], Dim_Date[DateID]))"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "Analyses"
+          },
+          {
+            "name": "Cible OTD",
+            "expression": [
+              "0.97"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "Objectifs"
+          },
+          {
+            "name": "Cible rupture",
+            "expression": [
+              "0.03"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "Objectifs"
+          },
+          {
+            "name": "Cible exactitude",
+            "expression": [
+              "0.99"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "Objectifs"
+          },
+          {
+            "name": "Cible coût",
+            "expression": [
+              "35"
+            ],
+            "formatString": "0 \"MAD\"",
+            "displayFolder": "Objectifs"
+          },
+          {
+            "name": "Cible délai",
+            "expression": [
+              "24"
+            ],
+            "formatString": "0 \"h\"",
+            "displayFolder": "Objectifs"
+          },
+          {
+            "name": "Écart OTD",
+            "expression": [
+              "IF(NOT ISBLANK([OTD]), [OTD] - [Cible OTD])"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "Objectifs"
+          },
+          {
+            "name": "Alertes de service",
+            "expression": [
+              "VAR A = IF(NOT ISBLANK([OTD]) && [OTD] < [Cible OTD], 1, 0)",
+              "VAR B = IF(NOT ISBLANK([Taux de rupture]) && [Taux de rupture] > [Cible rupture], 1, 0)",
+              "VAR C = IF(NOT ISBLANK([Exactitude des stocks]) && [Exactitude des stocks] < [Cible exactitude], 1, 0)",
+              "VAR D = IF(NOT ISBLANK([Coût moyen par livraison]) && [Coût moyen par livraison] > [Cible coût], 1, 0)",
+              "VAR E = IF(NOT ISBLANK([Délai moyen de livraison]) && [Délai moyen de livraison] > [Cible délai], 1, 0)",
+              "RETURN A + B + C + D + E"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "Objectifs"
+          },
+          {
+            "name": "Score des entrepôts",
+            "expression": [
+              "VAR Ponctuel = [OTD]",
+              "VAR Stock = [Taux de rupture]",
+              "VAR Comptage = [Exactitude des stocks]",
+              "VAR Cout = [Coût moyen par livraison]",
+              "RETURN IF(ISBLANK(Ponctuel) || ISBLANK(Stock) || ISBLANK(Comptage) || ISBLANK(Cout), BLANK(), 100 * (0.35 * Ponctuel + 0.25 * (1 - Stock) + 0.25 * Comptage + 0.15 * MAX(0, MIN(1, DIVIDE(60 - Cout, 25)))))"
+            ],
+            "formatString": "0.0 \"/100\"",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Demande prévisionnelle",
+            "expression": [
+              "SUM(Fact_Prevision[DemandePrevue])"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Prévision borne basse",
+            "expression": [
+              "SUM(Fact_Prevision[BorneBasse])"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Prévision borne haute",
+            "expression": [
+              "SUM(Fact_Prevision[BorneHaute])"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Seuil Z choisi",
+            "expression": [
+              "SELECTEDVALUE(Param_SeuilZ[Valeur], 3)"
+            ],
+            "formatString": "0.00",
+            "displayFolder": "Paramètres"
+          },
+          {
+            "name": "Unités de sécurité choisies",
+            "expression": [
+              "SELECTEDVALUE(Param_Securite[Valeur], 2)"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "Paramètres"
+          },
+          {
+            "name": "Taux d’anomalies",
+            "expression": [
+              "VAR Seuil = [Seuil Z choisi]",
+              "VAR Valeurs = ADDCOLUMNS(Fact_Inventaires,",
+              "  \"@Z\", VAR Site = Fact_Inventaires[EntrepotID]",
+              "        VAR Ref = FILTER(ALL(Fact_Inventaires), Fact_Inventaires[EntrepotID] = Site)",
+              "        VAR Nb = COUNTROWS(Ref)",
+              "        VAR Moy = AVERAGEX(Ref, Fact_Inventaires[Ecart])",
+              "        VAR Sigma = IF(Nb >= 5, STDEVX.S(Ref, Fact_Inventaires[Ecart]))",
+              "        RETURN IF(Sigma > 0, DIVIDE(Fact_Inventaires[Ecart] - Moy, Sigma)))",
+              "VAR Eligibles = FILTER(Valeurs, NOT ISBLANK([@Z]))",
+              "RETURN DIVIDE(COALESCE(COUNTROWS(FILTER(Eligibles, ABS([@Z]) > Seuil)), 0), COUNTROWS(Eligibles))"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Ruptures évitables",
+            "expression": [
+              "VAR Plus = [Unités de sécurité choisies]",
+              "VAR Ruptures = FILTER(Fact_LignesCommandes, Fact_LignesCommandes[Rupture] = 1 && NOT ISBLANK(Fact_LignesCommandes[EntrepotID]))",
+              "VAR Episodes = SUMMARIZE(Ruptures, Fact_LignesCommandes[EntrepotID], Fact_LignesCommandes[ProduitID], Fact_LignesCommandes[MoisEpisode])",
+              "RETURN COALESCE(SUMX(Episodes,",
+              "  VAR Site = Fact_LignesCommandes[EntrepotID]",
+              "  VAR SKU = Fact_LignesCommandes[ProduitID]",
+              "  VAR Mois = Fact_LignesCommandes[MoisEpisode]",
+              "  VAR Premier = TOPN(1, FILTER(Ruptures, Fact_LignesCommandes[EntrepotID] = Site && Fact_LignesCommandes[ProduitID] = SKU && Fact_LignesCommandes[MoisEpisode] = Mois), Fact_LignesCommandes[DateID], ASC, Fact_LignesCommandes[LineID], ASC)",
+              "  VAR Manque = MAXX(Premier, Fact_LignesCommandes[Quantite] - Fact_LignesCommandes[Servie])",
+              "  RETURN IF(Manque <= Plus, 1, 0)), 0)"
+            ],
+            "formatString": "#,0",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Rupture simulée",
+            "expression": [
+              "DIVIDE([Lignes en rupture] - [Ruptures évitables], [Lignes de demande])"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Impact stock de sécurité",
+            "expression": [
+              "DIVIDE([Ruptures évitables], [Lignes de demande])"
+            ],
+            "formatString": "0.0 %",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Surcoût de sécurité mensuel",
+            "expression": [
+              "CALCULATE(COUNTROWS(Fact_Stocks), REMOVEFILTERS(Dim_Date)) * [Unités de sécurité choisies] * 1.2"
+            ],
+            "formatString": "0.00 \"MAD\"",
+            "displayFolder": "KPI intelligents"
+          },
+          {
+            "name": "Couverture simulée",
+            "expression": [
+              "VAR Jours = CALCULATE(COUNTROWS(Dim_Date), Dim_Date[DateID] >= 20241201, Dim_Date[DateID] <= 20261130)",
+              "VAR DemandeJ = DIVIDE(SUM(Fact_LignesCommandes[Quantite]), Jours)",
+              "VAR Q = CALCULATE(SUM(Fact_Stocks[Disponible]) + COUNTROWS(Fact_Stocks) * [Unités de sécurité choisies], REMOVEFILTERS(Dim_Date))",
+              "RETURN DIVIDE(Q, DemandeJ)"
+            ],
+            "formatString": "0.0 \"j\"",
+            "displayFolder": "KPI intelligents"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Fact_Commandes_DateID",
+        "fromTable": "Fact_Commandes",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Commandes_ClientID",
+        "fromTable": "Fact_Commandes",
+        "fromColumn": "ClientID",
+        "toTable": "Dim_Client",
+        "toColumn": "ClientID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Commandes_EntrepotID",
+        "fromTable": "Fact_Commandes",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_LignesCommandes_DateID",
+        "fromTable": "Fact_LignesCommandes",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_LignesCommandes_ClientID",
+        "fromTable": "Fact_LignesCommandes",
+        "fromColumn": "ClientID",
+        "toTable": "Dim_Client",
+        "toColumn": "ClientID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_LignesCommandes_EntrepotID",
+        "fromTable": "Fact_LignesCommandes",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_LignesCommandes_ProduitID",
+        "fromTable": "Fact_LignesCommandes",
+        "fromColumn": "ProduitID",
+        "toTable": "Dim_Produit",
+        "toColumn": "ProduitID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Livraisons_DateID",
+        "fromTable": "Fact_Livraisons",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Livraisons_DateLivraisonID",
+        "fromTable": "Fact_Livraisons",
+        "fromColumn": "DateLivraisonID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": false
+      },
+      {
+        "name": "Fact_Livraisons_EntrepotID",
+        "fromTable": "Fact_Livraisons",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Livraisons_ClientID",
+        "fromTable": "Fact_Livraisons",
+        "fromColumn": "ClientID",
+        "toTable": "Dim_Client",
+        "toColumn": "ClientID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Livraisons_TransporteurID",
+        "fromTable": "Fact_Livraisons",
+        "fromColumn": "TransporteurID",
+        "toTable": "Dim_Transporteur",
+        "toColumn": "TransporteurID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Stocks_EntrepotID",
+        "fromTable": "Fact_Stocks",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Stocks_ProduitID",
+        "fromTable": "Fact_Stocks",
+        "fromColumn": "ProduitID",
+        "toTable": "Dim_Produit",
+        "toColumn": "ProduitID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Stocks_DateID",
+        "fromTable": "Fact_Stocks",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_MouvementsStocks_DateID",
+        "fromTable": "Fact_MouvementsStocks",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_MouvementsStocks_EntrepotID",
+        "fromTable": "Fact_MouvementsStocks",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_MouvementsStocks_ProduitID",
+        "fromTable": "Fact_MouvementsStocks",
+        "fromColumn": "ProduitID",
+        "toTable": "Dim_Produit",
+        "toColumn": "ProduitID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Receptions_DateID",
+        "fromTable": "Fact_Receptions",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Receptions_ProduitID",
+        "fromTable": "Fact_Receptions",
+        "fromColumn": "ProduitID",
+        "toTable": "Dim_Produit",
+        "toColumn": "ProduitID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Receptions_EntrepotID",
+        "fromTable": "Fact_Receptions",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Receptions_FournisseurID",
+        "fromTable": "Fact_Receptions",
+        "fromColumn": "FournisseurID",
+        "toTable": "Dim_Fournisseur",
+        "toColumn": "FournisseurID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Inventaires_DateID",
+        "fromTable": "Fact_Inventaires",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Inventaires_EntrepotID",
+        "fromTable": "Fact_Inventaires",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Inventaires_ProduitID",
+        "fromTable": "Fact_Inventaires",
+        "fromColumn": "ProduitID",
+        "toTable": "Dim_Produit",
+        "toColumn": "ProduitID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Retours_DateID",
+        "fromTable": "Fact_Retours",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Retours_ProduitID",
+        "fromTable": "Fact_Retours",
+        "fromColumn": "ProduitID",
+        "toTable": "Dim_Produit",
+        "toColumn": "ProduitID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Retours_EntrepotID",
+        "fromTable": "Fact_Retours",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Prevision_DateID",
+        "fromTable": "Fact_Prevision",
+        "fromColumn": "DateID",
+        "toTable": "Dim_Date",
+        "toColumn": "DateID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Prevision_ProduitID",
+        "fromTable": "Fact_Prevision",
+        "fromColumn": "ProduitID",
+        "toTable": "Dim_Produit",
+        "toColumn": "ProduitID",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Fact_Prevision_EntrepotID",
+        "fromTable": "Fact_Prevision",
+        "fromColumn": "EntrepotID",
+        "toTable": "Dim_Entrepot",
+        "toColumn": "EntrepotID",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "pClasseur",
+        "kind": "m",
+        "expression": [
+          "\"C:\\Users\\Administrateur\\Desktop\\NexaLog_AI\\data\\NexaLog_AI_Donnees.xlsx\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      },
+      {
+        "name": "SourceExcel",
+        "kind": "m",
+        "expression": [
+          "Excel.Workbook(File.Contents(pClasseur), null, true)"
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"pClasseur\",\"SourceExcel\",\"Dim_Date\",\"Dim_Produit\",\"Dim_Client\",\"Dim_Entrepot\",\"Dim_Transporteur\",\"Dim_Fournisseur\",\"Fact_Commandes\",\"Fact_LignesCommandes\",\"Fact_Livraisons\",\"Fact_Stocks\",\"Fact_MouvementsStocks\",\"Fact_Receptions\",\"Fact_Inventaires\",\"Fact_Retours\",\"Fact_Prevision\",\"Param_SeuilZ\",\"Param_Securite\",\"Controle_Qualite\",\"Mesures\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

@@ -18,7 +18,7 @@ Le [démarrage rapide](DEMARRAGE_RAPIDE.md) décrit le parcours complet. Le menu
 | Données Excel et imperfections du TP | [NexaLog_AI_Donnees.xlsx](data/NexaLog_AI_Donnees.xlsx) |
 | Vérification du nettoyage | [Classeur de référence propre](data/reference_propre/NexaLog_AI_Reference_Propre.xlsx) |
 | Dictionnaire et génération | [Dictionnaire des champs](data/Dictionnaire.csv), [notice](data/notice_generation.md) |
-| Rapport et modèle Power BI | [Projet PBIP](powerbi/NexaLog_AI_PowerBI.pbip), [guide d’actualisation](powerbi/Guide_PowerBI.md) |
+| Rapport et modèle Power BI | [Rapport natif PBIX actualisé](powerbi/NexaLog_AI_PowerBI.pbix), [projet source PBIP](powerbi/NexaLog_AI_PowerBI.pbip), [guide](powerbi/Guide_PowerBI.md) |
 | Supports Scrum et preuves à compléter | [Backlog Excel](agile/Product_Backlog.xlsx), [cérémonies](agile/Ceremonies.md), [contributions](agile/Contributions.md), [journal IA](agile/Journal_IA.md) |
 | Soutenance | [PowerPoint de soutenance](presentation/Presentation_NexaLog_AI.pptx), [scénario](presentation/Scenario_Demonstration.md), [questions et réponses](presentation/Questions_Soutenance.md) |
 | Validation | [Plan de tests](tests/test_cases.md), [résultats](tests/rapport_tests.md), [audit](AUDIT_CONFORMITE.md) |
@@ -45,4 +45,4 @@ Le script navigateur `node tests/tests_automatises/navigateur.cjs` nécessite Pl
 
 ## Limites du prototype
 
-Le navigateur est mono-utilisateur et ses rôles sont déclaratifs. Les codes de scan, distances et coûts sont synthétiques. Le reparamétrage du chemin Excel et l’actualisation Power BI se font dans Power BI Desktop. Les éléments de Scrum ont besoin des noms, dates, revues et validations réels de l’équipe. Le dépôt partagé doit être créé et documenté par les étudiants suivant les modalités de l’enseignant.
+Le navigateur est mono-utilisateur et ses rôles sont déclaratifs. Les codes de scan, distances et coûts sont synthétiques. Le PBIX contient les données actualisées. Après déplacement du dossier, renseignez le nouveau chemin Excel pour les prochains rafraîchissements dans Desktop. Les éléments de Scrum ont besoin des noms, dates, revues et validations réels de l’équipe. Le dépôt partagé doit être créé et documenté par les étudiants suivant les modalités de l’enseignant.

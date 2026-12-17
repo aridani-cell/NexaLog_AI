@@ -7,6 +7,6 @@
 5. Dans **Stocks**, basculez entre le registre et les mouvements. Testez `DEMO000000001` dans **Scanner un code**. Réceptionnez ou transférez des unités si nécessaire.
 6. Dans **Centre IA**, testez un filtre de prévision, une pondération d’affectation et la décision motivée sur une anomalie.
 7. Dans **Données & exports**, sauvegardez la session en JSON. Pour le TP Power Query, activez les défauts et confirmez une régénération avant l’export Excel. Cette régénération remplace les opérations simulées et conserve le suivi Scrum.
-8. Pour la BI, ouvrez `powerbi/NexaLog_AI_PowerBI.pbip` dans Power BI Desktop et suivez le [guide](powerbi/Guide_PowerBI.md).
+8. Pour la BI, ouvrez `powerbi/NexaLog_AI_PowerBI.pbix` dans Power BI Desktop. Les données de référence y sont déjà chargées. Consultez le [guide](powerbi/Guide_PowerBI.md) pour changer le classeur, actualiser ou ouvrir le projet source PBIP.
 
 Astuce de soutenance. Ouvrez auparavant le classeur et le projet Power BI pour terminer l’actualisation, puis gardez une sauvegarde JSON de départ.

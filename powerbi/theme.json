@@ -1,0 +1,62 @@
+{
+  "name": "NexaLog AI",
+  "dataColors": [
+    "#2563EB",
+    "#14B8A6",
+    "#845DD7",
+    "#F59E0B",
+    "#DC2626",
+    "#516784"
+  ],
+  "background": "#F5F7FB",
+  "foreground": "#0F172A",
+  "tableAccent": "#2563EB",
+  "good": "#087C72",
+  "neutral": "#A9680B",
+  "bad": "#B42330",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#0F172A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#54657C"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#0F172A"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#DCE5F2"
+              }
+            },
+            "radius": 9
+          }
+        ]
+      }
+    }
+  }
+}

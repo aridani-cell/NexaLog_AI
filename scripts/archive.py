@@ -8,7 +8,7 @@ staging = root / '.verification' / output.name
 excluded = {'.git', '.verification', '.pbi', 'node_modules', '__pycache__'}
 mandatory = {
     'index.html', 'README.md', 'DEMARRAGE_RAPIDE.md', 'AUDIT_CONFORMITE.md',
-    'data/NexaLog_AI_Donnees.xlsx', 'powerbi/NexaLog_AI_PowerBI.pbip',
+    'data/NexaLog_AI_Donnees.xlsx', 'powerbi/NexaLog_AI_PowerBI.pbip', 'powerbi/NexaLog_AI_PowerBI.pbix',
     'agile/Product_Backlog.xlsx', 'tests/rapport_tests.md',
     'presentation/Presentation_NexaLog_AI.pptx',
 }

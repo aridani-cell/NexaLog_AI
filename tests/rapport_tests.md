@@ -41,4 +41,4 @@ Captures du navigateur de test. [Vue ordinateur](preuves/tableau_de_bord.png), [
 
 ## Vérification dans Power BI Desktop
 
-Voir la section de validation du [guide Power BI](../powerbi/Guide_PowerBI.md) pour l’état du test natif et les opérations restantes. Les contrôles JavaScript et du classeur distinguent les résultats recalculés de ce qui a été observé dans le moteur Desktop.
+**T24 réussi pour l’ouverture, l’actualisation et le rapprochement à la précision de l’affichage.** Les trois pages principales ont été visitées. Vue Direction affiche 4 809 livraisons, OTD 78,8 %, OTIF 70,7 %, rupture 11,0 %, exactitude 85,6 %, coût 45,60 MAD et productivité 1,32 commande/h. Intelligence affiche 1,7 % d’anomalies. Le test du segment de sécurité passe de 4,0 % de rupture à +2 unités à 11,0 % à +0, avec passage du surcoût de 1 080 MAD à 0 MAD. Le PBIX contient un modèle de données et son intégrité ZIP a été contrôlée. Voir le [guide Power BI](../powerbi/Guide_PowerBI.md) pour les captures et les interactions à finaliser.
