@@ -22,11 +22,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Score des entrepôts"
+                  "Property": "Score des entrep\u00f4ts"
                 }
               },
-              "queryRef": "Mesures.Score des entrepôts",
-              "nativeQueryRef": "Score des entrepôts",
+              "queryRef": "Mesures.Score des entrep\u00f4ts",
+              "nativeQueryRef": "Score des entrep\u00f4ts",
               "active": true
             }
           ]
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Score du réseau'"
+                  "Value": "'Score du r\u00e9seau'"
                 }
               }
             },
@@ -56,7 +56,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

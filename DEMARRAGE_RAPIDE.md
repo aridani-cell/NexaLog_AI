@@ -9,4 +9,6 @@
 7. Dans **Données & exports**, sauvegardez la session en JSON. Pour le TP Power Query, activez les défauts et confirmez une régénération avant l’export Excel. Cette régénération remplace les opérations simulées et conserve le suivi Scrum.
 8. Pour la BI, ouvrez `powerbi/NexaLog_AI_PowerBI.pbix` dans Power BI Desktop. Les données de référence y sont déjà chargées. Consultez le [guide](powerbi/Guide_PowerBI.md) pour changer le classeur, actualiser ou ouvrir le projet source PBIP.
 
+Sur le tableau de bord et dans le dossier du projet, utilisez **Sur cette page** pour atteindre une section. Sur téléphone, le bouton de menu affiche les libellés des écrans. Au-dessus du globe, la molette fait défiler la page. Maintenez **Maj** pour zoomer.
+
 Astuce de soutenance. Ouvrez auparavant le classeur et le projet Power BI pour terminer l’actualisation, puis gardez une sauvegarde JSON de départ.

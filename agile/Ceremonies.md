@@ -1,5 +1,16 @@
 # Scrum NexaLog AI — modèles de preuves
 
+## Séances de travail en présentiel
+
+Walid HARCHAOUI, Badr SAID, Yasser MENDOUR et Abdessamad RIDANI ont participé aux deux séances.
+
+| Date | Lieu | Activité confirmée |
+|---|---|---|
+| Vendredi 11 décembre 2026 | Café | Travail collectif sur NexaLog AI |
+| Samedi 12 décembre 2026 | Café | Poursuite du travail collectif sur NexaLog AI |
+
+Le groupe a réalisé les tâches en commun. Les dates indiquent la présence de l’équipe et ne suffisent pas à établir les points validés par sprint.
+
 La planification couvre un sprint 0 de cadrage, puis trois sprints d’une semaine. Renseigner les dates réellement tenues, les noms validés par l’enseignant et les liens du dépôt et du Kanban partagés. Le Kanban du site contient un plan initial que l’équipe doit alimenter. Les saisies locales sont horodatées.
 
 ## Définition de Ready et Done
@@ -40,4 +51,4 @@ Une story Ready est comprise, estimée, testable et réalisable durant le sprint
 
 ## Suivi partagé
 
-Importer [le backlog CSV](Product_Backlog.csv) dans l’outil retenu. Les valeurs proposées `Membre A`, `Membre B` et `Membre C` sont des responsabilités à attribuer. Choisir GitHub Projects, Trello ou Jira si l’enseignant attend une preuve issue d’un outil partagé. Synchroniser à la fin de chaque sprint les statuts du tableau local. Dans **Méthode Agile**, saisir la date réelle du démarrage et conserver les exports du backlog, le Kanban, le burndown et la vitesse de la semaine. L’équipe peut choisir des branches `spec-architecture`, `data-bi`, `ia-validation` et `prototype` et lier les issues aux user stories.
+Le suivi collectif se fait dans **Méthode Agile** sur un poste de référence. Le [backlog](Product_Backlog.xlsx) correspond au plan proposé. Le bouton **Exporter le suivi** regroupe les cartes, les validations, les points par date et les comptes rendus réellement enregistrés. Utiliser la sauvegarde JSON pour reprendre la session. Le professeur demande également une preuve sur Trello, GitHub Projects ou Jira. Elle reste à joindre.

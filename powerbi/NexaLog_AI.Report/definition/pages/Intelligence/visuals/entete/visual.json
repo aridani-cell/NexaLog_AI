@@ -33,7 +33,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -43,6 +43,75 @@
               "expr": {
                 "Literal": {
                   "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B101C'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3B5175'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
@@ -63,7 +132,7 @@
                     "textStyle": {
                       "fontSize": "24pt",
                       "fontWeight": "bold",
-                      "color": "#122342"
+                      "color": "#FFFFFF"
                     }
                   }
                 ]
@@ -71,11 +140,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Horizon à trois mois · Détection statistique · Simulation de sécurité",
+                    "value": "Horizon \u00e0 trois mois \u00b7 D\u00e9tection statistique \u00b7 Simulation de s\u00e9curit\u00e9",
                     "textStyle": {
                       "fontSize": "10pt",
                       "fontWeight": "normal",
-                      "color": "#54657C"
+                      "color": "#CBD5E1"
                     }
                   }
                 ]

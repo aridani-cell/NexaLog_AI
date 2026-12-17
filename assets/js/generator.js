@@ -59,7 +59,7 @@
     }
     for (let i = 0; i < 1200; i++) t.Dim_Client.push({ ClientID: `CL-${str(i + 1, 4)}`, Ville: cities[i % cities.length], Segment: i % 7 === 0 ? 'Professionnel' : 'Particulier' });
     for (const w of warehouses) for (const p of t.Dim_Produit) t.Fact_Stocks.push({ StockID: stockKey(w.EntrepotID, p.ProduitID), EntrepotID: w.EntrepotID, ProduitID: p.ProduitID, Physique: 0, Reserve: 0, Securite: 2, Seuil: 5, DateID: dateKey(start) });
-    const state = { version: 1, cfg, tables: t, sequence: 0, horloge: iso(end + 8 * DAY), agile: { journal: [], debut: {} }, alertes: {}, decisions: [], audit: [] };
+    const state = { version: 1, cfg, tables: t, sequence: 0, horloge: iso(end + 8 * DAY), agile: { plan: 2, journal: [], debut: {}, notes: [], owners: {} }, alertes: {}, decisions: [], audit: [] };
     const stocks = new Map(t.Fact_Stocks.map((s) => [s.StockID, s]));
     const movement = (s, d, type, qty, reserve, ref) => N.applyMovement(state, s, d, type, qty, reserve, ref);
     const demand = [];

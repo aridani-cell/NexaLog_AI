@@ -33,7 +33,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -59,11 +59,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Priorités opérationnelles",
+                    "value": "Priorit\u00e9s op\u00e9rationnelles",
                     "textStyle": {
                       "fontSize": "13pt",
                       "fontWeight": "bold",
-                      "color": "#0F172A"
+                      "color": "#FFFFFF"
                     }
                   }
                 ]
@@ -71,11 +71,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Tester une affectation pondérée, cibler les couples produit–site en rupture et comparer les transporteurs à mix constant.",
+                    "value": "Tester une affectation pond\u00e9r\u00e9e, cibler les couples produit\u2013site en rupture et comparer les transporteurs \u00e0 mix constant.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "fontWeight": "normal",
-                      "color": "#54657C"
+                      "color": "#CBD5E1"
                     }
                   }
                 ]

@@ -170,15 +170,13 @@ const model={name:'NexaLog_AI',compatibilityLevel:1600,model:{culture:'fr-FR',so
 json(`${modelName}/model.bim`,model);
 json(`${modelName}/definition.pbism`,{version:'1.0',settings:{}});
 save('mesures_DAX.txt',ms.map((m)=>`${m.name} =\n${m.expression.join('\n')}\n`).join('\n'));
-const surface={solid:{color:'#FFFFFF'}};
-const theme={name:'NexaLog AI',dataColors:['#2563EB','#14B8A6','#845DD7','#F59E0B','#DC2626','#516784'],background:'#F5F7FB',foreground:'#0F172A',tableAccent:'#2563EB',good:'#087C72',neutral:'#A9680B',bad:'#B42330',textClasses:{title:{fontFace:'Segoe UI Semibold',fontSize:13,color:'#0F172A'},label:{fontFace:'Segoe UI',fontSize:10,color:'#54657C'},callout:{fontFace:'Segoe UI Semibold',fontSize:26,color:'#0F172A'}},visualStyles:{'*':{'*':{background:[{show:true,color:surface,transparency:0}],border:[{show:true,color:{solid:{color:'#DCE5F2'}},radius:9}]}}}};
-json('theme.json',theme);
+const theme=JSON.parse(fs.readFileSync(path.join(dir,'theme.json'),'utf8'));
 json(`${reportName}/StaticResources/RegisteredResources/NexaLog.json`,theme);
 json('NexaLog_AI_PowerBI.pbip',{$schema:'https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json',version:'1.0',artifacts:[{report:{path:reportName}}],settings:{enableAutoRecovery:true}});
 json(`${reportName}/definition.pbir`,{$schema:'https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json',version:'4.0',datasetReference:{byPath:{path:`../${modelName}`}}});
 const reportDir=`${reportName}/definition`;
 json(`${reportDir}/version.json`,{$schema:`${schemaRoot}/versionMetadata/1.0.0/schema.json`,version:'2.0.0'});
-json(`${reportDir}/report.json`,{$schema:`${schemaRoot}/report/2.0.0/schema.json`,themeCollection:{baseTheme:{name:'CY24SU06',reportVersionAtImport:'5.60',type:'SharedResources'},customTheme:{name:'NexaLog.json',reportVersionAtImport:'5.60',type:'RegisteredResources'}},resourcePackages:[{name:'RegisteredResources',type:'RegisteredResources',items:[{name:'NexaLog.json',path:'NexaLog.json',type:'CustomTheme'}]}],settings:{useEnhancedTooltips:true,defaultDrillFilterOtherVisuals:true,allowChangeFilterTypes:true}});
+json(`${reportDir}/report.json`,{$schema:`${schemaRoot}/report/2.0.0/schema.json`,themeCollection:{baseTheme:{name:'CY24SU06',reportVersionAtImport:'5.60',type:'SharedResources'},customTheme:{name:'NexaLog.json',reportVersionAtImport:'5.60',type:'RegisteredResources'}},resourcePackages:[{name:'RegisteredResources',type:'RegisteredResources',items:[{name:'NexaLog.json',path:'NexaLog.json',type:'CustomTheme'},{name:'NexaLogHub.jpg',path:'NexaLogHub.jpg',type:'Image'}]}],settings:{useEnhancedTooltips:true,defaultDrillFilterOtherVisuals:true,allowChangeFilterTypes:true}});
 const col=(entity,property)=>({ Column:{Expression:{SourceRef:{Entity:entity}},Property:property} });
 const met=(property)=>({ Measure:{Expression:{SourceRef:{Entity:'Mesures'}},Property:property} });
 const group=(entity,hierarchy,level)=>({HierarchyLevel:{Expression:{Hierarchy:{Expression:{SourceRef:{Entity:entity}},Hierarchy:hierarchy}},Level:level}});
@@ -193,12 +191,12 @@ const defs=[['Direction','Vue Direction'],['Operations','Analyse opérationnelle
 json(`${reportDir}/pages/pages.json`,{$schema:`${schemaRoot}/pagesMetadata/1.0.0/schema.json`,pageOrder:defs.map(([id])=>id),activePageName:'Direction'});
 function page(id,label,hidden=false){
   const b=hidden?{visibility:'HiddenInViewMode',pageBinding:{name:'DetailSite',type:'Drillthrough',parameters:[{name:'Entrepot',fieldExpr:col('Dim_Entrepot','Entrepot')}]}}:{};
-  json(`${reportDir}/pages/${id}/page.json`,{$schema:`${schemaRoot}/page/2.0.0/schema.json`,name:id,displayName:label,displayOption:'FitToPage',height:740,width:1280,objects:{background:[{properties:{color:color('#F5F7FB'),transparency:expr(0)}}]},...b});
+  json(`${reportDir}/pages/${id}/page.json`,{$schema:`${schemaRoot}/page/2.0.0/schema.json`,name:id,displayName:label,displayOption:'FitToPage',height:740,width:1280,objects:{background:[{properties:{color:color('#0E131F'),transparency:expr(0),image:{image:{name:expr('NexaLogHub.jpg'),url:{expr:{ResourcePackageItem:{PackageName:'RegisteredResources',PackageType:1,ItemName:'NexaLogHub.jpg'}}},scaling:expr('Fill')}}}}],outspace:[{properties:{color:color('#0A0E17'),transparency:expr(0)}}]},...b});
 }
 function visual(page,id,kind,name,x,y,w,h,roles={},extra={}){
   const {container,objects,syncGroup,sortDefinition,filterConfig}=extra;
   const queryState=Object.fromEntries(Object.entries(roles).map(([k,fields])=>[k,{projections:fields.map(projection)}]));
-  const visualContainerObjects={title:[{properties:{show:expr(Boolean(name)),text:expr(name),fontColor:color('#0F172A'),fontSize:expr(12)}}],...(container||{})};
+  const visualContainerObjects={title:[{properties:{show:expr(Boolean(name)),text:expr(name),fontColor:color('#FFFFFF'),fontSize:expr(12)}}],...(container||{})};
   const v={visualType:kind, ...(Object.keys(roles).length?{query:{queryState,...(sortDefinition?{sortDefinition}:{})}}:{}),visualContainerObjects,drillFilterOtherVisuals:true,...(objects?{objects}:{}),...(syncGroup?{syncGroup}:{})};
   json(`${reportDir}/pages/${page}/visuals/${id}/visual.json`,{$schema:`${schemaRoot}/visualContainer/2.0.0/schema.json`,name:id,position:{x,y,z:1,width:w,height:h},visual:v,...(filterConfig?{filterConfig}:{})});
 }
@@ -211,7 +209,7 @@ const site=col('Dim_Entrepot','Entrepot'), month=col('Dim_Date','Mois');
 const slicer=(p,id,title,field,x,y,w,sync)=>visual(p,id,'slicer',title,x,y,w,88,{Values:[field]},{objects:{data:[{properties:{mode:expr('Dropdown')}}]},...(sync?{syncGroup:{groupName:sync,fieldChanges:true,filterChanges:true}}:{})});
 const table=(p,id,title,x,y,w,h,fields)=>visual(p,id,'tableEx',title,x,y,w,h,{Values:fields});
 function banner(p,title,subtitle){
-  textBox(p,'entete',[[`NexaLog AI    /    ${title}`,24,'bold','#122342'],[subtitle,10,'normal','#54657C']],20,13,1240,78);
+  textBox(p,'entete',[[`NexaLog AI    /    ${title}`,24,'bold','#FFFFFF'],[subtitle,10,'normal','#CBD5E1']],20,13,1240,78);
 }
 for(const [id,label] of defs)page(id,label,id==='DetailSite');
 banner('Direction','Performance du réseau','NexaShop · Données fictives · Pilotage par date de commande');
@@ -244,8 +242,8 @@ card('Intelligence','charge','Surcoût mensuel','Surcoût de sécurité mensuel'
 card('Intelligence','couv','Couverture simulée','Couverture simulée',1000,194,260);
 visual('Intelligence','projection','lineChart','Prévision et bornes indicatives',20,308,750,293,{Category:[month],Y:[met('Demande prévisionnelle'),met('Prévision borne basse'),met('Prévision borne haute')]});
 table('Intelligence','facteurs','Composantes du score',790,308,470,293,[site,met('Score des entrepôts'),met('OTD'),met('Taux de rupture'),met('Exactitude des stocks'),met('Coût moyen par livraison')]);
-textBox('Intelligence','leviers',[['Priorités opérationnelles',13,'bold','#0F172A'],['Tester une affectation pondérée, cibler les couples produit–site en rupture et comparer les transporteurs à mix constant.',10,'normal','#54657C']],20,619,1240,81);
+textBox('Intelligence','leviers',[['Priorités opérationnelles',13,'bold','#FFFFFF'],['Tester une affectation pondérée, cibler les couples produit–site en rupture et comparer les transporteurs à mix constant.',10,'normal','#CBD5E1']],20,619,1240,81);
 banner('DetailSite','Détail entrepôt','Ouvrir depuis le menu Exploration détaillée d’une ligne d’entrepôt.');
 table('DetailSite','details','Mesures par catégorie et référence',20,110,1240,450,[site,col('Dim_Produit','Categorie'),col('Dim_Produit','Produit'),met('Lignes de demande'),met('Lignes en rupture'),met('Taux de rupture'),met('Exactitude des stocks')]);
-textBox('DetailSite','grain',[['Grain analytique',13,'bold','#0F172A'],['Le tableau ventile par référence les faits dont le lien produit est direct, sans répliquer les coûts au grain ligne.',10,'normal','#54657C']],20,578,1240,84);
+textBox('DetailSite','grain',[['Grain analytique',13,'bold','#FFFFFF'],['Le tableau ventile par référence les faits dont le lien produit est direct, sans répliquer les coûts au grain ligne.',10,'normal','#CBD5E1']],20,578,1240,84);
 console.log(`Power BI : ${tables.length} tables, ${relationships.length} relations, ${ms.length} mesures, ${defs.length} pages.`);

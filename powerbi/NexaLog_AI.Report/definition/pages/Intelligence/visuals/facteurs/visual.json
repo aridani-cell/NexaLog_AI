@@ -37,11 +37,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Score des entrepôts"
+                  "Property": "Score des entrep\u00f4ts"
                 }
               },
-              "queryRef": "Mesures.Score des entrepôts",
-              "nativeQueryRef": "Score des entrepôts",
+              "queryRef": "Mesures.Score des entrep\u00f4ts",
+              "nativeQueryRef": "Score des entrep\u00f4ts",
               "active": true
             },
             {
@@ -97,11 +97,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Coût moyen par livraison"
+                  "Property": "Co\u00fbt moyen par livraison"
                 }
               },
-              "queryRef": "Mesures.Coût moyen par livraison",
-              "nativeQueryRef": "Coût moyen par livraison",
+              "queryRef": "Mesures.Co\u00fbt moyen par livraison",
+              "nativeQueryRef": "Co\u00fbt moyen par livraison",
               "active": true
             }
           ]
@@ -131,7 +131,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

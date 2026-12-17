@@ -41,11 +41,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Demande prévisionnelle"
+                  "Property": "Demande pr\u00e9visionnelle"
                 }
               },
-              "queryRef": "Mesures.Demande prévisionnelle",
-              "nativeQueryRef": "Demande prévisionnelle",
+              "queryRef": "Mesures.Demande pr\u00e9visionnelle",
+              "nativeQueryRef": "Demande pr\u00e9visionnelle",
               "active": true
             },
             {
@@ -56,11 +56,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Prévision borne basse"
+                  "Property": "Pr\u00e9vision borne basse"
                 }
               },
-              "queryRef": "Mesures.Prévision borne basse",
-              "nativeQueryRef": "Prévision borne basse",
+              "queryRef": "Mesures.Pr\u00e9vision borne basse",
+              "nativeQueryRef": "Pr\u00e9vision borne basse",
               "active": true
             },
             {
@@ -71,11 +71,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Prévision borne haute"
+                  "Property": "Pr\u00e9vision borne haute"
                 }
               },
-              "queryRef": "Mesures.Prévision borne haute",
-              "nativeQueryRef": "Prévision borne haute",
+              "queryRef": "Mesures.Pr\u00e9vision borne haute",
+              "nativeQueryRef": "Pr\u00e9vision borne haute",
               "active": true
             }
           ]
@@ -96,7 +96,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Prévision et bornes indicatives'"
+                  "Value": "'Pr\u00e9vision et bornes indicatives'"
                 }
               }
             },
@@ -105,7 +105,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

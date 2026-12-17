@@ -54,10 +54,7 @@
     ['Cadrage','Responsable logistique','formaliser les flux et le MLD','délimiter la solution','le brief du sujet A','j’ouvre les spécifications','je visualise les processus et les clés du modèle','M',8,1,1,'P09','RG15','architecture','T22'],
   ];
   const priorities = { M:'Must',S:'Should',C:'Could',W:'Won’t' };
-  const backlog = rows.map(([Epic, Role, goal, value, Given, When, Then, priority, Points, Sprint, owner, Processus, Regle, Ecran, Test], i) => ({ ID:`US${String(i+1).padStart(2,'0')}`, Epic, Role, Story:`En tant que ${Role.toLowerCase()}, je veux ${goal}, afin de ${value}.`, Given, When, Then, MoSCoW:priorities[priority], Points, Responsable:`Membre ${['A','B','C'][owner-1]} · à attribuer`, Sprint, Statut:'À faire', Processus, Regle, Ecran, Test }));
-  const sprints = [
-    ['0','Cadrage','Définir le besoin, les parties prenantes et le plan initial.','A','B','C'], ['1','Conception','Valider les processus, les flux, les clés et la maquette.','B','C','A'], ['2','Développement','Démontrer ERP, WMS, TMS et les prototypes IA.','C','A','B'], ['3','Analyse et validation','Rapprocher site, Excel et BI, préparer la soutenance.','A','B','C'],
-  ];
+  const backlog = rows.map(([Epic, Role, goal, value, Given, When, Then, priority, Points, Sprint, owner, Processus, Regle, Ecran, Test], i) => ({ ID:`US${String(i+1).padStart(2,'0')}`, Epic, Role, Story:`En tant que ${Role.toLowerCase()}, je veux ${goal}, afin de ${value}.`, Given, When, Then, MoSCoW:priorities[priority], Points, Responsable:'Équipe', Sprint, Statut:'À valider', Processus, Regle, Ecran, Test }));
   const targets = [ ['Rupture','12 %','≤ 3 %','rupture',.03,'bas','Responsable des stocks'],['Livraison à temps','78 %','≥ 97 %','otd',.97,'haut','Responsable transport'],['Exactitude des stocks','85 %','≥ 99 %','exact',.99,'haut','Responsable des stocks'],['Délai moyen','72 h','≤ 24 h','delay',24,'bas','Responsable logistique'],['Coût moyen par livraison','45 MAD','≤ 35 MAD','cost',35,'bas','Responsable transport'] ];
   const kpis = [
     ['K01','OTD','Service client','Livraisons à temps ÷ livraisons','OTD','Fact_Livraisons','≥ 97 %','< 90 %','Responsable transport','%','Réduire les écarts entre promesse et temps réel.'],
@@ -74,23 +71,88 @@
   const flows = [
     ['Site e-commerce','ERP','Commandes et modifications','API HTTPS','Événement','ID transaction, doublons'],['ERP','WMS','Réservations et libérations','Message','Événement','Stock et idempotence'],['WMS','ERP','Disponibilité et états','Message','Événement','Séquence, non-négativité'],['WMS','TMS','Colis prêts, zone, promesse','API','Événement','Suivi et références'],['TMS','ERP','Expéditions et livraison','EDI / API','Événement','Horodatage, signature'],['Lecteur GS1','WMS','Identifiant lu et contexte','Message','À la lecture','Format, article, doublon'],['ERP / WMS / TMS','Entrepôt de données','Faits et référentiels','Lot via middleware','Quotidien','Intégrité et volumes'],['Entrepôt de données','Moteur IA','Demandes et écarts','Lot','Quotidien','Qualité, fraîcheur'],['Moteur IA','ERP / WMS','Propositions et alertes','API','À la demande','Habilitation et décision humaine'],['Entrepôt de données','BI','Modèle en étoile','Import','Quotidien','Totaux et indicateurs'],
   ];
-  const agileStates = ['À faire','En cours','Terminé'];
-  function agileStatus(state, id) { return state.agile.journal.findLast((e) => e.id === id)?.statut || 'À faire'; }
-  function agileMove(state, id, status) {
-    const story = backlog.find((s) => s.ID === id);
-    if (!story || !agileStates.includes(status) || agileStatus(state,id) === status) return false;
-    state.agile.journal.push({ id, statut:status, date:new Date().toISOString() });
+  // Le plan initial reste associé aux sessions ayant déjà un historique.
+  const original = new Map(backlog.map(r=>[r.ID,r.Sprint]));
+  const sprints = [
+    ['0','Cadrage','Confirmer le sujet A, les objectifs et les responsabilités.','A','B','C et D'],
+    ['1','Conception et socle','Valider le modèle, les référentiels, les contrôles de stock et la saisie de commande.','B','C','D et A'],
+    ['2','Exécution logistique','Démontrer réception, affectation, réservation, expédition et retours.','C','D','A et B'],
+    ['3','Intelligence et pilotage','Tester les modèles IA et rapprocher les mesures du site, du classeur et de Power BI.','D','A','B et C'],
+  ];
+  const cadrage = [
+    ['Confirmer le sujet A et le périmètre avec l’enseignant','besoin'],
+    ['Valider les volumes et les cinq cibles SMART','besoin'],
+    ['Choisir les trois cas IA et leurs métriques','ia-projet'],
+    ['Valider la rotation, le Kanban partagé et les critères de fin','agile'],
+  ].map(([Story,Ecran],i)=>({ID:'CAD0'+(i+1),Story,Ecran,Points:0,Sprint:0,Epic:'Cadrage',Responsable:"Équipe",MoSCoW:'Must'}));
+  for(const r of backlog) {
+    const id=Number(r.ID.slice(2));
+    r.Sprint=[2,3,4,5,6,7,8,9,27,33].includes(id)?1:
+      [1,10,11,12,13,14,15,16,17,18,20,21,22].includes(id)?2:3;
+  }
+  const agileStates=['À faire','En cours','À valider','Terminé'];
+  const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'});
+  const agileDay=(instant=new Date())=>calendar.format(new Date(instant));
+  const dayAt=(date,i)=>new Date(Date.parse(date+'T00:00:00Z')+i*86400000).toISOString().slice(0,10);
+  function planVersion(a) {
+    return a.plan || (a.journal.length || Object.keys(a.debut).length ? 1 : 2);
+  }
+  function agileRows(state) {
+    const a=state.agile;
+    const legacy=planVersion(a)===1;
+    return [...cadrage,...backlog].map(r=>({...r,
+      Sprint:legacy && original.has(r.ID)?original.get(r.ID):r.Sprint,
+      Responsable:a.owners?.[r.ID]||r.Responsable,
+      Statut:agileStatus(state,r.ID)}));
+  }
+  function agileStatus(state,id) {
+    const event=state.agile.journal.findLast(e=>e.id===id);
+    if(event) return event.statut==='Terminé' && (!event.po||!event.proof)?'À valider':event.statut;
+    return id.startsWith('US') && planVersion(state.agile)===2?'À valider':'À faire';
+  }
+  function agileMove(state,id,status,details={}) {
+    const row=agileRows(state).find(r=>r.ID===id);
+    if (!row||!agileStates.includes(status)||row.Statut===status) return false;
+    const now=new Date().toISOString(), day=details.day||agileDay(now);
+    const start=state.agile.debut[row.Sprint];
+    const last=state.agile.journal.findLast(e=>e.id===id);
+    if (status==='Terminé' && (!details.proof?.trim()||!details.po?.trim()||!start))
+      throw new Error('Renseignez le début du sprint, la preuve et le PO ayant validé la carte.');
+    if (day>agileDay(now)||day<(start||'')||(last && day<(last.day||agileDay(last.date))))
+      throw new Error('La date doit suivre le dernier changement, à partir du début du sprint et au plus tard aujourd’hui.');
+    state.agile.plan=planVersion(state.agile);
+    state.agile.journal.push({id,statut:status,date:now,day,po:details.po||'',proof:details.proof||'',owner:row.Responsable});
     return true;
   }
-  function agileProgress(state, sprint) {
-    const stories = backlog.filter((s) => s.Sprint === sprint);
-    const total = N.sum(stories.map((s) => s.Points));
-    const start = state.agile.debut[sprint];
-    if (!start) return { total, remaining:[], ideal:[], dates:[], velocity:null };
-    const dates = Array.from({length:7}, (_, i) => N.iso(N.stamp(start)+i*N.DAY).slice(0,10));
-    const today = new Date().toISOString().slice(0,10);
-    function delivered(date) { return N.sum(stories.map((s) => state.agile.journal.findLast((e) => e.id === s.ID && e.date.slice(0,10) <= date)?.statut === 'Terminé' ? s.Points : 0)); }
-    return { total, dates, remaining:dates.map((d) => d <= today ? total-delivered(d) : null), ideal:dates.map((_,i) => Math.round(total*(6-i)/6)), velocity:dates[6] <= today ? delivered(dates[6]) : null };
+  function agileProgress(state,sprint,today=agileDay()) {
+    const a=state.agile, stories=agileRows(state).filter(r=>r.Sprint===sprint);
+    const total=N.sum(stories.map(r=>r.Points)),start=a.debut[sprint];
+    const empty={total,remaining:[],ideal:[],dates:[],velocity:null};
+    if(!start||!sprint) return empty;
+    const dates=Array.from({length:7},(_,i)=>dayAt(start,i));
+    const relevant=a.journal.filter(e=>stories.some(r=>r.ID===e.id))
+      .map(e=>({...e,on:e.day||agileDay(e.date)})).filter(e=>e.on>=start);
+    const delivered=d=>N.sum(stories.map(r=>{
+      const event=relevant.findLast(e=>e.id===r.ID&&e.on<=d);
+      return event?.statut==='Terminé' && event.po && event.proof?r.Points:0;
+    }));
+    const reviewed=a.notes?.some(n=>n.sprint===sprint&&n.kind==='Revue'&&n.day>=dates[6]&&n.day<=today);
+    return {total,dates,remaining:dates.map(d=>d>today||(!reviewed&&!relevant.some(e=>e.on<=d))?null:total-delivered(d)),
+      ideal:dates.map((_,i)=>Math.round(total*(6-i)/6)),velocity:dates[6]<=today && reviewed?delivered(dates[6]):null};
   }
-  Object.assign(N,{ sections, modules, rules, processes, backlog, sprints, targets, kpis, flows, agileStates, agileStatus, agileMove, agileProgress });
+  function startSprint(state,sprint,date) {
+    if (!date||date>agileDay()) throw new Error('Indiquez une date réelle, au plus tard aujourd’hui.');
+    for(const [i,start] of Object.entries(state.agile.debut)){
+      if (+i===sprint) continue;
+      if (+i<sprint ? dayAt(start,+i?6:0)>=date : dayAt(date,sprint?6:0)>=start)
+        throw new Error('Respectez l’ordre des sprints sans chevauchement.');
+    }
+    const ids=agileRows(state).filter(r=>r.Sprint===sprint).map(r=>r.ID);
+    if(state.agile.journal.some(e=>ids.includes(e.id)&&(e.day||agileDay(e.date))<date)||
+       state.agile.notes?.some(n=>n.sprint===sprint&&n.day<date))
+      throw new Error('Cette date exclurait des événements déjà enregistrés.');
+    state.agile.plan=planVersion(state.agile);
+    state.agile.debut[sprint]=date;
+  }
+  Object.assign(N,{sections,modules,rules,processes,backlog,sprints,targets,kpis,flows,agileStates,agileStatus,agileMove,agileProgress,agileRows,agileDay,planVersion,startSprint,cadrage});
 })(globalThis.Nexa ||= {});

@@ -33,7 +33,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -43,6 +43,75 @@
               "expr": {
                 "Literal": {
                   "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B101C'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3B5175'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
@@ -59,11 +128,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "NexaLog AI    /    Performance du réseau",
+                    "value": "NexaLog AI    /    Performance du r\u00e9seau",
                     "textStyle": {
                       "fontSize": "24pt",
                       "fontWeight": "bold",
-                      "color": "#122342"
+                      "color": "#FFFFFF"
                     }
                   }
                 ]
@@ -71,11 +140,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "NexaShop · Données fictives · Pilotage par date de commande",
+                    "value": "NexaShop \u00b7 Donn\u00e9es fictives \u00b7 Pilotage par date de commande",
                     "textStyle": {
                       "fontSize": "10pt",
                       "fontWeight": "normal",
-                      "color": "#54657C"
+                      "color": "#CBD5E1"
                     }
                   }
                 ]

@@ -22,11 +22,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Couverture simulée"
+                  "Property": "Couverture simul\u00e9e"
                 }
               },
-              "queryRef": "Mesures.Couverture simulée",
-              "nativeQueryRef": "Couverture simulée",
+              "queryRef": "Mesures.Couverture simul\u00e9e",
+              "nativeQueryRef": "Couverture simul\u00e9e",
               "active": true
             }
           ]
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Couverture simulée'"
+                  "Value": "'Couverture simul\u00e9e'"
                 }
               }
             },
@@ -56,7 +56,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

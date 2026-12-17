@@ -22,11 +22,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Impact stock de sécurité"
+                  "Property": "Impact stock de s\u00e9curit\u00e9"
                 }
               },
-              "queryRef": "Mesures.Impact stock de sécurité",
-              "nativeQueryRef": "Impact stock de sécurité",
+              "queryRef": "Mesures.Impact stock de s\u00e9curit\u00e9",
+              "nativeQueryRef": "Impact stock de s\u00e9curit\u00e9",
               "active": true
             }
           ]
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Impact sécurité'"
+                  "Value": "'Impact s\u00e9curit\u00e9'"
                 }
               }
             },
@@ -56,7 +56,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

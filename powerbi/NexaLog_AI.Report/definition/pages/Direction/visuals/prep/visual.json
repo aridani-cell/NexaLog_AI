@@ -22,11 +22,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Productivité de préparation"
+                  "Property": "Productivit\u00e9 de pr\u00e9paration"
                 }
               },
-              "queryRef": "Mesures.Productivité de préparation",
-              "nativeQueryRef": "Productivité de préparation",
+              "queryRef": "Mesures.Productivit\u00e9 de pr\u00e9paration",
+              "nativeQueryRef": "Productivit\u00e9 de pr\u00e9paration",
               "active": true
             }
           ]
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Préparation'"
+                  "Value": "'Pr\u00e9paration'"
                 }
               }
             },
@@ -56,7 +56,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

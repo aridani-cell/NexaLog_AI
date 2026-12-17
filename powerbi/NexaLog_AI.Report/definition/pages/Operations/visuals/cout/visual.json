@@ -52,11 +52,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Coût moyen par livraison"
+                  "Property": "Co\u00fbt moyen par livraison"
                 }
               },
-              "queryRef": "Mesures.Coût moyen par livraison",
-              "nativeQueryRef": "Coût moyen par livraison",
+              "queryRef": "Mesures.Co\u00fbt moyen par livraison",
+              "nativeQueryRef": "Co\u00fbt moyen par livraison",
               "active": true
             },
             {
@@ -67,11 +67,11 @@
                       "Entity": "Mesures"
                     }
                   },
-                  "Property": "Délai moyen de livraison"
+                  "Property": "D\u00e9lai moyen de livraison"
                 }
               },
-              "queryRef": "Mesures.Délai moyen de livraison",
-              "nativeQueryRef": "Délai moyen de livraison",
+              "queryRef": "Mesures.D\u00e9lai moyen de livraison",
+              "nativeQueryRef": "D\u00e9lai moyen de livraison",
               "active": true
             }
           ]
@@ -92,7 +92,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coûts et délais par transporteur'"
+                  "Value": "'Co\u00fbts et d\u00e9lais par transporteur'"
                 }
               }
             },
@@ -101,7 +101,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

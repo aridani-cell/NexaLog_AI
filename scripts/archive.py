@@ -19,7 +19,7 @@ def included(path):
     return (
         not excluded.intersection(relative.parts)
         and path != output
-        and path.suffix not in {'.tmp', '.validated'}
+        and path.suffix not in {'.tmp', '.validated', '.zip'}
         and path.is_file()
     )
 

@@ -21,6 +21,11 @@
           "name": "NexaLog.json",
           "path": "NexaLog.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "NexaLogHub.jpg",
+          "path": "NexaLogHub.jpg",
+          "type": "Image"
         }
       ]
     }

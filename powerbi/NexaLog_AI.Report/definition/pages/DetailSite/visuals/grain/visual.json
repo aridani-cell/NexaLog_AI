@@ -33,7 +33,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -63,7 +63,7 @@
                     "textStyle": {
                       "fontSize": "13pt",
                       "fontWeight": "bold",
-                      "color": "#0F172A"
+                      "color": "#FFFFFF"
                     }
                   }
                 ]
@@ -71,11 +71,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Le tableau ventile par référence les faits dont le lien produit est direct, sans répliquer les coûts au grain ligne.",
+                    "value": "Le tableau ventile par r\u00e9f\u00e9rence les faits dont le lien produit est direct, sans r\u00e9pliquer les co\u00fbts au grain ligne.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "fontWeight": "normal",
-                      "color": "#54657C"
+                      "color": "#CBD5E1"
                     }
                   }
                 ]

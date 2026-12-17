@@ -1,5 +1,9 @@
 # NexaLog AI
 
+**Équipe du projet**
+
+Walid HARCHAOUI, Badr SAID, Yasser MENDOUR et Abdessamad RIDANI
+
 NexaShop est un distributeur e-commerce fictif d’électronique au Maroc. NexaLog AI relie ses entrepôts de Casablanca, Tanger et Marrakech dans un démonstrateur Supply Chain. Le projet traite le sujet A du module de génie industriel.
 
 ## Ouvrir le démonstrateur

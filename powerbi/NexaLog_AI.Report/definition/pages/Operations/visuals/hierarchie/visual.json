@@ -27,11 +27,11 @@
                       "Hierarchy": "Calendrier"
                     }
                   },
-                  "Level": "Année"
+                  "Level": "Ann\u00e9e"
                 }
               },
-              "queryRef": "Dim_Date.Calendrier.Année",
-              "nativeQueryRef": "Année",
+              "queryRef": "Dim_Date.Calendrier.Ann\u00e9e",
+              "nativeQueryRef": "Ann\u00e9e",
               "active": true
             },
             {
@@ -126,7 +126,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Volumes par année, mois et jour'"
+                  "Value": "'Volumes par ann\u00e9e, mois et jour'"
                 }
               }
             },
@@ -135,7 +135,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F172A'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
