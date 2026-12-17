@@ -1,0 +1,155 @@
+{
+  "volume": {
+    "Dim_Date": 850,
+    "Dim_Produit": 150,
+    "Dim_Client": 1200,
+    "Dim_Entrepot": 3,
+    "Dim_Transporteur": 5,
+    "Dim_Fournisseur": 15,
+    "Fact_Commandes": 5000,
+    "Fact_LignesCommandes": 6410,
+    "Fact_Livraisons": 4809,
+    "Fact_Stocks": 450,
+    "Fact_MouvementsStocks": 17290,
+    "Fact_Receptions": 4980,
+    "Fact_Inventaires": 2664,
+    "Fact_Retours": 189,
+    "Fact_Prevision": 1350
+  },
+  "classiques": {
+    "orders": 5000,
+    "delivered": 4809,
+    "otd": 0.7881056352672073,
+    "otif": 0.7072156373466417,
+    "rupture": 0.11029641185647426,
+    "exact": 0.8558558558558559,
+    "cost": 45.59993761696822,
+    "delay": 72.96836348513206,
+    "productivity": 1.322069124778691,
+    "composite": 79.86272076415587
+  },
+  "parSite": [
+    {
+      "Site": "WH-CAS",
+      "orders": 1697,
+      "delivered": 1657,
+      "otd": 0.788171394085697,
+      "otif": 0.7326493663246831,
+      "rupture": 0.07498856881572931,
+      "exact": 0.8322072072072072,
+      "cost": 45.59150875075449,
+      "delay": 69.9410923355461,
+      "productivity": 1.310264662391372,
+      "composite": 80.16155950233366
+    },
+    {
+      "Site": "WH-TNG",
+      "orders": 1625,
+      "delivered": 1552,
+      "otd": 0.7841494845360825,
+      "otif": 0.6920103092783505,
+      "rupture": 0.12903225806451613,
+      "exact": 0.865990990990991,
+      "cost": 45.557248711340286,
+      "delay": 74.93241623711346,
+      "productivity": 1.3393280922341395,
+      "composite": 79.5348510551206
+    },
+    {
+      "Site": "WH-MRK",
+      "orders": 1678,
+      "delivered": 1600,
+      "otd": 0.791875,
+      "otif": 0.695625,
+      "rupture": 0.12814538676607642,
+      "exact": 0.8693693693693694,
+      "cost": 45.65007500000004,
+      "delay": 74.19835000000013,
+      "productivity": 1.317892031695303,
+      "composite": 79.8561795650823
+    }
+  ],
+  "qualite": {
+    "qBefore": {
+      "rows": 45375,
+      "duplicates": 10,
+      "missing": 10,
+      "invalid": 10,
+      "fk": 10,
+      "required": 375280,
+      "checkedFK": 162012
+    },
+    "qAfter": {
+      "rows": 45365,
+      "duplicates": 0,
+      "missing": 0,
+      "invalid": 0,
+      "fk": 0,
+      "required": 375210,
+      "checkedFK": 161992
+    },
+    "accuracyBefore": 0.9960079840319361,
+    "accuracyAfter": 1,
+    "latency": 0.23333163194444445
+  },
+  "recommandations": {
+    "allocation": {
+      "total": 240,
+      "eligible": 220,
+      "changes": 38,
+      "cout": -1.6420909090909095,
+      "delai": -0.35372727272727306
+    },
+    "security": {
+      "rate": 0.04009360374414977,
+      "base": 0.11029641185647426,
+      "cost": 1080,
+      "coverage": 167.48504113687358,
+      "lines": 6410,
+      "prevented": 450
+    },
+    "shift": {
+      "best": {
+        "name": "Atlas Express",
+        "count": 976,
+        "otd": 0.8647540983606558,
+        "cost": 39.57272540983601
+      },
+      "lo": {
+        "name": "Médina Transit",
+        "count": 988,
+        "otd": 0.7236842105263158,
+        "cost": 51.67944331983804
+      },
+      "volume": 197,
+      "ots": 27.790767903364966,
+      "delta": -2385.0234282704005
+    }
+  },
+  "anomalies": {
+    "precision": 1,
+    "rappel": 1,
+    "f1": 1,
+    "fpr": 0,
+    "matrice": [
+      45,
+      0,
+      0,
+      2619
+    ],
+    "taux": 0.016891891891891893
+  },
+  "prevision": {
+    "split": 18,
+    "test": 6,
+    "mae": 88.18707510028827,
+    "wape": 0.19669979576272476,
+    "biais": -0.08312367778832615,
+    "baseline": 0.2553903345724907,
+    "mensuelle": {
+      "20261201": 469.1899999999998,
+      "20270101": 333.3699999999999,
+      "20270201": 305.1500000000003
+    }
+  }
+}
